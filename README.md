@@ -78,8 +78,10 @@ no manual steps.
 flowchart TD
     Dev["git push → main"] --> GHA{GitHub Actions}
 
-    GHA -- "Deploy Backend" --> MB["mvn package<br/>(Java 21)"]
-    MB --> EB["Elastic Beanstalk<br/>fitlab-backend"]
+    GHA -- "Deploy Backend" --> MB["mvn verify<br/>(tests, Java 21)"]
+    GHA -- "Deploy Backend" --> TV["Trivy scan<br/>(blocks CRITICAL CVEs)"]
+    MB --> EB
+    TV --> EB["Elastic Beanstalk<br/>fitlab-backend"]
     EB --> EC2["EC2 instance(s)<br/>Spring Boot :8080"]
 
     GHA -- "Deploy Frontend<br/>(on frontend/** changes)" --> NB["npm ci && npm run build"]
@@ -101,6 +103,8 @@ flowchart TD
 | Backend | AWS Elastic Beanstalk (EC2) | Every push to `main` |
 | Frontend | S3 (static hosting) + CloudFront (CDN, invalidated on deploy) | Push to `main` touching `frontend/**` |
 | Build artifacts | GitHub Actions artifact storage | Manual (`workflow_dispatch`) |
+
+Deploys authenticate to AWS through **GitHub OIDC**, so no long-lived access keys are stored. The backend supports **RDS Postgres** and **S3 uploads** through env vars, so data survives Beanstalk instance replacement once those are set. One-time setup: [`docs/aws-setup.md`](docs/aws-setup.md).
 
 Workflow definitions live in [`.github/workflows/`](.github/workflows/): [`deploy.yml`](.github/workflows/deploy.yml) (backend), [`deploy-frontend.yml`](.github/workflows/deploy-frontend.yml) (frontend), [`build-artifacts.yml`](.github/workflows/build-artifacts.yml) (on-demand build).
 
