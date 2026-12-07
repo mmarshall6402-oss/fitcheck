@@ -21,6 +21,11 @@ server:
 fitlab:
   # External, outside the project tree by default. Override for prod deploys.
   upload-dir: ${FITLAB_UPLOAD_DIR:${user.home}/fitlab-uploads}
+  # Prod: set FITLAB_S3_BUCKET so uploads live in S3, not on the (disposable) EB instance.
+  s3-bucket: ${FITLAB_S3_BUCKET:}
+  s3-region: ${FITLAB_S3_REGION:us-east-1}
+  # CloudFront/bucket base URL images are served from; defaults to the bucket's S3 URL.
+  public-base-url: ${FITLAB_PUBLIC_BASE_URL:}
   admin:
     # Shared secret gating /admin/**. Always override this in production.
     token: ${ADMIN_TOKEN:changeme-admin-token}
